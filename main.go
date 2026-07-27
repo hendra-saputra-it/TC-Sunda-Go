@@ -42,6 +42,6 @@ func main() {
 		api.DELETE("/:id", controller.DeleteItem)
 	}
 
-	fmt.Println("Server Gin jalan di http://localhost:8080")
+	fmt.Println("Server Gin2 jalan di http://localhost:8080")
 	r.Run(":8080")
 }
