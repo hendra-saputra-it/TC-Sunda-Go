@@ -9,19 +9,32 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
+// Menampung instance database
 var db *sql.DB
+
+// SetDB digunakan untuk menginstansiasi koneksi dari main.go
+func SetDB(database *sql.DB) {
+	db = database
+}
 
 // --- Handlers ---
 
 func GetItems(c *gin.Context) {
-	rows, err := db.Query("SELECT item_id, item_name, price FROM items")
+	if db == nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Koneksi database belum diinisialisasi"})
+		return
+	}
+
+	rows, err := db.Query("SELECT ITEM_ID, ITEM_NAME, PRICE FROM ITEM_MASTER")
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 	defer rows.Close()
 
+	// Inisialisasi slice kosong agar jika data 0, JSON return [] bukan null
 	items := []models.Item{}
+
 	for rows.Next() {
 		var item models.Item
 		if err := rows.Scan(&item.ItemID, &item.ItemName, &item.Price); err != nil {
@@ -31,7 +44,7 @@ func GetItems(c *gin.Context) {
 		items = append(items, item)
 	}
 
-	// 🛠️ TAMBAHKAN DUA BARIS INI UNTUK HILANGKAN WARN KUNING:
+	// Cek error setelah perulangan selesai
 	if err := rows.Err(); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -47,7 +60,7 @@ func CreateItem(c *gin.Context) {
 		return
 	}
 
-	query := "INSERT INTO items (item_id, item_name, price) VALUES (?, ?, ?)"
+	query := "INSERT INTO ITEM_MASTER (ITEM_ID, ITEM_NAME, PRICE) VALUES (?, ?, ?)"
 	_, err := db.Exec(query, item.ItemID, item.ItemName, item.Price)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -66,7 +79,7 @@ func UpdateItem(c *gin.Context) {
 		return
 	}
 
-	query := "UPDATE items SET item_name = ?, price = ? WHERE item_id = ?"
+	query := "UPDATE ITEM_MASTER SET ITEM_NAME = ?, PRICE = ? WHERE ITEM_ID = ?"
 	res, err := db.Exec(query, item.ItemName, item.Price, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -86,7 +99,7 @@ func UpdateItem(c *gin.Context) {
 func DeleteItem(c *gin.Context) {
 	id := c.Param("id")
 
-	query := "DELETE FROM items WHERE item_id = ?"
+	query := "DELETE FROM ITEM_MASTER WHERE ITEM_ID = ?"
 	res, err := db.Exec(query, id)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

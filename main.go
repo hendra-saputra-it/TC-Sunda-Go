@@ -16,7 +16,6 @@ var db *sql.DB
 func main() {
 	var err error
 
-	// DSN MySQL disesuaiin sama kredensial server lo
 	dsn := "portfol2_tcsa:tcsunda@123@tcp(195.88.211.74:3306)/portfol2_tcsunda"
 
 	db, err = sql.Open("mysql", dsn)
@@ -29,12 +28,12 @@ func main() {
 		log.Fatal("Database tidak merespon:", err)
 	}
 
-	r := gin.Default()
+	// ⚠️ PENTING: Sambungkan koneksi DB ke package controller
+	controller.SetDB(db)
 
-	// Setup CORS biar React frontend bisa akses tanpa keblokir
+	r := gin.Default()
 	r.Use(cors.Default())
 
-	// Endpoint Routes
 	api := r.Group("/api/items")
 	{
 		api.GET("", controller.GetItems)
