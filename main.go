@@ -21,6 +21,7 @@ var (
 		{ItemID: "PEWANGI", ItemName: "Pewangi", Price: 30000},
 		{ItemID: "Kispray", ItemName: "Kispray", Price: 40000},
 		{ItemID: "AIR", ItemName: "Air Mineral", Price: 50000},
+		{ItemID: "test", ItemName: "Air Mineral", Price: 50000},
 	}
 	mutex sync.Mutex
 )

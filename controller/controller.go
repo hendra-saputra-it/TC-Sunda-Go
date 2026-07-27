@@ -19,7 +19,6 @@ func GetProductsHandler(w http.ResponseWriter, r *http.Request) {
 		{ItemID: "PEWANGI", ItemName: "Pewangi", Price: 30000000},
 		{ItemID: "Kispray", ItemName: "Kispray", Price: 40000000},
 		{ItemID: "AIR", ItemName: "Air Mineral", Price: 50000000},
-		{ItemID: "test", ItemName: "Air Mineral", Price: 50000000},
 	}
 
 	// Ubah data struct Go menjadi format JSON lalu kirim ke Response
