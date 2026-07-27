@@ -31,6 +31,12 @@ func GetItems(c *gin.Context) {
 		items = append(items, item)
 	}
 
+	// 🛠️ TAMBAHKAN DUA BARIS INI UNTUK HILANGKAN WARN KUNING:
+	if err := rows.Err(); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	c.JSON(http.StatusOK, items)
 }
 
