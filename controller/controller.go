@@ -112,5 +112,5 @@ func DeleteItem(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Item berhasil dihapus."})
+	c.JSON(http.StatusOK, gin.H{"message": "Item berhasil dihapus.."})
 }
