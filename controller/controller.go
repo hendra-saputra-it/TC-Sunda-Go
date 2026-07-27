@@ -2,25 +2,96 @@ package controller
 
 import (
 	"belajar-go/models"
-	"encoding/json"
+	"database/sql"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
+	_ "github.com/go-sql-driver/mysql"
 )
 
-// 2. Handler function untuk endpoint /api/products
-func GetProductsHandler(w http.ResponseWriter, r *http.Request) {
-	// Set Header agar browser/React tahu ini adalah data JSON & mengizinkan CORS
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Access-Control-Allow-Origin", "*") // Penting agar tidak terblokir CORS di React!
+var db *sql.DB
 
-	// Contoh data dummy
-	products := []models.Item{
-		{ItemID: "SABUN", ItemName: "Sabun Molto", Price: 15000000},
-		{ItemID: "SIKAT", ItemName: "Sikat", Price: 20000000},
-		{ItemID: "PEWANGI", ItemName: "Pewangi", Price: 30000000},
-		{ItemID: "Kispray", ItemName: "Kispray", Price: 40000000},
-		{ItemID: "AIR", ItemName: "Air Mineral", Price: 50000000},
+// --- Handlers ---
+
+func GetItems(c *gin.Context) {
+	rows, err := db.Query("SELECT item_id, item_name, price FROM items")
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	defer rows.Close()
+
+	items := []models.Item{}
+	for rows.Next() {
+		var item models.Item
+		if err := rows.Scan(&item.ItemID, &item.ItemName, &item.Price); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		items = append(items, item)
 	}
 
-	// Ubah data struct Go menjadi format JSON lalu kirim ke Response
-	json.NewEncoder(w).Encode(products)
+	c.JSON(http.StatusOK, items)
+}
+
+func CreateItem(c *gin.Context) {
+	var item models.Item
+	if err := c.ShouldBindJSON(&item); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	query := "INSERT INTO items (item_id, item_name, price) VALUES (?, ?, ?)"
+	_, err := db.Exec(query, item.ItemID, item.ItemName, item.Price)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusCreated, item)
+}
+
+func UpdateItem(c *gin.Context) {
+	id := c.Param("id")
+
+	var item models.Item
+	if err := c.ShouldBindJSON(&item); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	query := "UPDATE items SET item_name = ?, price = ? WHERE item_id = ?"
+	res, err := db.Exec(query, item.ItemName, item.Price, id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	rowsAffected, _ := res.RowsAffected()
+	if rowsAffected == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Item tidak ditemukan"})
+		return
+	}
+
+	item.ItemID = id
+	c.JSON(http.StatusOK, item)
+}
+
+func DeleteItem(c *gin.Context) {
+	id := c.Param("id")
+
+	query := "DELETE FROM items WHERE item_id = ?"
+	res, err := db.Exec(query, id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	rowsAffected, _ := res.RowsAffected()
+	if rowsAffected == 0 {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Item tidak ditemukan"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Item berhasil dihapus"})
 }
